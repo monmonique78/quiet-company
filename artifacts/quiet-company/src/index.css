@@ -1,0 +1,174 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --font-sans: var(--app-font-sans);
+  --font-serif: var(--app-font-serif);
+  --font-mono: var(--app-font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  
+  --animate-breath: breath 8s ease-in-out infinite;
+  
+  @keyframes breath {
+    0%, 100% { opacity: 0.6; transform: scale(0.98); }
+    50% { opacity: 1; transform: scale(1.02); }
+  }
+}
+
+:root {
+  --button-outline: rgba(0,0,0, .05);
+  --badge-outline: rgba(0,0,0, .05);
+  --opaque-button-border-intensity: -5; 
+  --elevate-1: rgba(0,0,0, .02);
+  --elevate-2: rgba(0,0,0, .05);
+
+  /* Warm Cream & Terracotta Palette */
+  --background: 40 30% 96%;
+  --foreground: 30 15% 25%;
+  --border: 40 20% 88%;
+
+  --card: 40 33% 94%;
+  --card-foreground: 30 15% 25%;
+  --card-border: 40 20% 88%;
+
+  --popover: 40 33% 94%;
+  --popover-foreground: 30 15% 25%;
+  --popover-border: 40 20% 88%;
+
+  --primary: 15 40% 50%;
+  --primary-foreground: 40 30% 96%;
+
+  --secondary: 35 40% 88%;
+  --secondary-foreground: 30 15% 25%;
+
+  --muted: 40 30% 90%;
+  --muted-foreground: 30 10% 45%;
+
+  --accent: 30 45% 65%;
+  --accent-foreground: 40 30% 96%;
+
+  --destructive: 0 40% 50%;
+  --destructive-foreground: 40 30% 96%;
+
+  --input: 40 20% 85%;
+  --ring: 15 40% 50%;
+
+  --app-font-sans: 'DM Sans', sans-serif;
+  --app-font-serif: 'Fraunces', serif;
+  --app-font-mono: Menlo, monospace;
+  
+  --radius: 1.5rem; 
+
+  --shadow-2xs: 0px 2px 0px 0px hsl(30 20% 85% / 0.3);
+  --shadow-xs: 0px 2px 0px 0px hsl(30 20% 85% / 0.3);
+  --shadow-sm: 0px 2px 0px 0px hsl(30 20% 85% / 0.3), 0px 1px 2px -1px hsl(30 20% 85% / 0.3);
+  --shadow: 0px 2px 0px 0px hsl(30 20% 85% / 0.3), 0px 1px 2px -1px hsl(30 20% 85% / 0.3);
+  --shadow-md: 0px 2px 0px 0px hsl(30 20% 85% / 0.3), 0px 2px 4px -1px hsl(30 20% 85% / 0.3);
+  --shadow-lg: 0px 2px 0px 0px hsl(30 20% 85% / 0.3), 0px 4px 6px -1px hsl(30 20% 85% / 0.3);
+  --shadow-xl: 0px 2px 0px 0px hsl(30 20% 85% / 0.3), 0px 8px 10px -1px hsl(30 20% 85% / 0.3);
+  --shadow-2xl: 0px 2px 0px 0px hsl(30 20% 85% / 0.3);
+
+  --sidebar-primary-border: hsl(var(--primary));
+  --sidebar-accent-border: hsl(var(--accent));
+  --primary-border: hsl(var(--primary));
+  --secondary-border: hsl(var(--secondary));
+  --muted-border: hsl(var(--muted));
+  --accent-border: hsl(var(--accent));
+  --destructive-border: hsl(var(--destructive));
+}
+
+.dark {
+  /* Using same warm tones, just inverted for a night-time cozy feel */
+  --background: 30 20% 12%;
+  --foreground: 40 30% 90%;
+  --border: 30 15% 22%;
+
+  --card: 30 20% 14%;
+  --card-foreground: 40 30% 90%;
+  --card-border: 30 15% 22%;
+
+  --popover: 30 20% 14%;
+  --popover-foreground: 40 30% 90%;
+  --popover-border: 30 15% 22%;
+
+  --primary: 15 40% 60%;
+  --primary-foreground: 30 20% 12%;
+
+  --secondary: 30 20% 20%;
+  --secondary-foreground: 40 30% 90%;
+
+  --muted: 30 15% 20%;
+  --muted-foreground: 40 20% 70%;
+
+  --accent: 30 45% 55%;
+  --accent-foreground: 30 20% 12%;
+
+  --destructive: 0 40% 60%;
+  --destructive-foreground: 30 20% 12%;
+
+  --input: 30 15% 25%;
+  --ring: 15 40% 60%;
+
+  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.3);
+  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.3);
+  --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0.3), 0px 1px 2px -1px hsl(0 0% 0% / 0.3);
+  --shadow: 0px 2px 0px 0px hsl(0 0% 0% / 0.3), 0px 1px 2px -1px hsl(0 0% 0% / 0.3);
+  --shadow-md: 0px 2px 0px 0px hsl(0 0% 0% / 0.3), 0px 2px 4px -1px hsl(0 0% 0% / 0.3);
+  --shadow-lg: 0px 2px 0px 0px hsl(0 0% 0% / 0.3), 0px 4px 6px -1px hsl(0 0% 0% / 0.3);
+  --shadow-xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.3), 0px 8px 10px -1px hsl(0 0% 0% / 0.3);
+  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.3);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground selection:bg-primary/20;
+    /* Soft noise texture for paper feel */
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
+  }
+}

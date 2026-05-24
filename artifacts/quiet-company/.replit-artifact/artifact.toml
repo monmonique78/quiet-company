@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Quiet Company"
+version = "1.0.0"
+id = "artifacts/quiet-company"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25242
+
+[services.development]
+run = "pnpm --filter @workspace/quiet-company run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/quiet-company", "run", "build" ]
+publicDir = "artifacts/quiet-company/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25242"
+BASE_PATH = "/"

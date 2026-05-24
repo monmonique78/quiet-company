@@ -3,20 +3,25 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Quiet Company API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: sessions
+    description: Companion sessions
+  - name: waitlist
+    description: Waitlist signup
+  - name: stats
+    description: Community stats
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +29,121 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /sessions:
+    post:
+      operationId: createSession
+      tags: [sessions]
+      summary: Start a new session and get matched with a companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionInput"
+      responses:
+        "201":
+          description: Session created with companion match
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+
+  /sessions/{id}:
+    get:
+      operationId: getSession
+      tags: [sessions]
+      summary: Get session status and companion
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Session details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "404":
+          description: Session not found
+
+  /sessions/{id}/end:
+    post:
+      operationId: endSession
+      tags: [sessions]
+      summary: End a session with an optional message
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionEnd"
+      responses:
+        "200":
+          description: Session ended
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "404":
+          description: Session not found
+
+  /waitlist:
+    post:
+      operationId: joinWaitlist
+      tags: [waitlist]
+      summary: Sign up for the waitlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WaitlistInput"
+      responses:
+        "201":
+          description: Successfully joined waitlist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WaitlistEntry"
+        "409":
+          description: Email already on waitlist
+
+  /stats/active:
+    get:
+      operationId: getActiveStats
+      tags: [stats]
+      summary: Get count of currently active sessions by activity type
+      responses:
+        "200":
+          description: Active session counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActiveStats"
+
+  /stats/community:
+    get:
+      operationId: getCommunityStats
+      tags: [stats]
+      summary: Get overall community stats (total sessions, total companions matched)
+      responses:
+        "200":
+          description: Community stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +154,127 @@ components:
       required:
         - status
 
+    SessionInput:
+      type: object
+      required: [activity, durationMinutes, language]
+      properties:
+        activity:
+          type: string
+          enum: [reading, cooking, watching, listening, creating, existing]
+        durationMinutes:
+          type: integer
+          minimum: 5
+          maximum: 120
+        language:
+          type: string
+          enum: [en, ro]
+        userName:
+          type: ["string", "null"]
+
+    SessionEnd:
+      type: object
+      properties:
+        message:
+          type: ["string", "null"]
+          maxLength: 100
+
+    Session:
+      type: object
+      required: [id, activity, durationMinutes, status, startedAt, language]
+      properties:
+        id:
+          type: string
+        activity:
+          type: string
+          enum: [reading, cooking, watching, listening, creating, existing]
+        durationMinutes:
+          type: integer
+        status:
+          type: string
+          enum: [waiting, active, ended]
+        startedAt:
+          type: string
+          format: date-time
+        endedAt:
+          type: ["string", "null"]
+          format: date-time
+        language:
+          type: string
+          enum: [en, ro]
+        userName:
+          type: ["string", "null"]
+        companion:
+          $ref: "#/components/schemas/Companion"
+        endMessage:
+          type: ["string", "null"]
+        companionEndMessage:
+          type: ["string", "null"]
+        meetSuggested:
+          type: boolean
+        sessionsTogether:
+          type: integer
+
+    Companion:
+      type: object
+      required: [id, activity]
+      properties:
+        id:
+          type: string
+        activity:
+          type: string
+        name:
+          type: ["string", "null"]
+
+    WaitlistInput:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+        language:
+          type: string
+          enum: [en, ro]
+
+    WaitlistEntry:
+      type: object
+      required: [id, email, createdAt]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    ActiveStats:
+      type: object
+      required: [byActivity, totalActive]
+      properties:
+        totalActive:
+          type: integer
+        byActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityCount"
+
+    ActivityCount:
+      type: object
+      required: [activity, count]
+      properties:
+        activity:
+          type: string
+        count:
+          type: integer
+
+    CommunityStats:
+      type: object
+      required: [totalSessions, totalMatched, totalWaitlist]
+      properties:
+        totalSessions:
+          type: integer
+        totalMatched:
+          type: integer
+        totalWaitlist:
+          type: integer
