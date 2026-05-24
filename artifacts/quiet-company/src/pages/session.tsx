@@ -206,6 +206,11 @@ export default function SessionPage() {
               <span className="w-1 h-1 rounded-full bg-border" />
               <span>{session.companion?.activity ? t(session.companion.activity as any) : "..."}</span>
             </p>
+            {session.sessionsTogether > 1 && (
+              <p className="font-serif italic text-[11px] text-muted-foreground/30 mt-3 animate-in fade-in duration-[3000ms]">
+                {t("been_here_before")}
+              </p>
+            )}
           </div>
 
           {timeLeft !== null && (

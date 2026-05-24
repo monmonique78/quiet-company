@@ -11,7 +11,8 @@ type TranslationKey =
   | "return_home" | "stats_active" | "stats_community" | "minutes"
   | "your_name" | "your_name_placeholder" | "companion_is" | "a_stranger"
   | "sound_off" | "sound_hum" | "sound_notes" | "sound_label"
-  | "wave_button" | "wave_sent" | "wave_received";
+  | "wave_button" | "wave_sent" | "wave_received"
+  | "been_here_before";
 
 const translations: Record<Language, Record<TranslationKey, string>> = {
   en: {
@@ -47,7 +48,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     sound_notes: "notes",
     wave_button: "send a wave",
     wave_sent: "wave sent",
-    wave_received: "your companion sent a wave"
+    wave_received: "your companion sent a wave",
+    been_here_before: "you've been here together before"
   },
   ro: {
     reading: "citit",
@@ -82,7 +84,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     sound_notes: "note",
     wave_button: "trimite un semn",
     wave_sent: "semn trimis",
-    wave_received: "companionul tău a trimis un semn"
+    wave_received: "companionul tău a trimis un semn",
+    been_here_before: "ați mai fost aici împreună"
   }
 };
 
