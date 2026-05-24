@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider, useLanguage } from "@/lib/language-context";
+import { useTimeOfDay } from "@/hooks/use-time-of-day";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import SessionPage from "@/pages/session";
@@ -32,8 +33,12 @@ function LanguageToggle() {
 }
 
 function Router() {
+  const { style } = useTimeOfDay();
   return (
-    <div className="min-h-[100dvh] w-full flex flex-col items-center justify-center font-sans">
+    <div
+      className="min-h-[100dvh] w-full flex flex-col items-center justify-center font-sans"
+      style={{ ...style, transition: "background-color 90s ease" }}
+    >
       <LanguageToggle />
       <Switch>
         <Route path="/" component={Home} />
