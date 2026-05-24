@@ -8,7 +8,8 @@ type TranslationKey =
   | "finding_someone" | "someone_is_here" | "time_ended"
   | "leave_note" | "meet_suggested" | "waitlist_heading"
   | "waitlist_email" | "waitlist_submit" | "waitlist_success"
-  | "return_home" | "stats_active" | "stats_community" | "minutes";
+  | "return_home" | "stats_active" | "stats_community" | "minutes"
+  | "your_name" | "your_name_placeholder" | "companion_is" | "a_stranger";
 
 const translations: Record<Language, Record<TranslationKey, string>> = {
   en: {
@@ -33,7 +34,11 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     return_home: "Return to the quiet room",
     stats_active: "people currently sharing silence",
     stats_community: "total quiet moments shared",
-    minutes: "minutes"
+    minutes: "minutes",
+    your_name: "What should we call you?",
+    your_name_placeholder: "A first name, or nothing at all",
+    companion_is: "You're with",
+    a_stranger: "a quiet stranger"
   },
   ro: {
     reading: "citit",
@@ -57,7 +62,11 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     return_home: "Întoarce-te în camera liniștită",
     stats_active: "oameni care împart liniștea acum",
     stats_community: "momente de liniște împărtășite total",
-    minutes: "minute"
+    minutes: "minute",
+    your_name: "Cum să te numim?",
+    your_name_placeholder: "Un prenume, sau nimic",
+    companion_is: "Ești cu",
+    a_stranger: "un străin liniștit"
   }
 };
 

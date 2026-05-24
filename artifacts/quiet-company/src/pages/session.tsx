@@ -137,6 +137,12 @@ export default function SessionPage() {
             <p className="font-serif text-xl text-primary">
               {t("someone_is_here")}
             </p>
+            <p className="text-muted-foreground text-base font-light">
+              {t("companion_is")}{" "}
+              <span className="text-foreground/70 font-medium italic">
+                {session.companion?.name ?? t("a_stranger")}
+              </span>
+            </p>
             <p className="text-muted-foreground text-sm flex items-center justify-center gap-3">
               <span>{t(session.activity as any)}</span>
               <span className="w-1 h-1 rounded-full bg-border" />

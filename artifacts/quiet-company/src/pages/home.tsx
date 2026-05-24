@@ -25,6 +25,7 @@ export default function Home() {
   
   const [selectedActivity, setSelectedActivity] = useState<SessionInputActivity>("reading");
   const [selectedDuration, setSelectedDuration] = useState<number>(15);
+  const [userName, setUserName] = useState("");
   const [email, setEmail] = useState("");
 
   const { data: activeStats } = useGetActiveStats({ 
@@ -40,7 +41,8 @@ export default function Home() {
         data: {
           activity: selectedActivity,
           durationMinutes: selectedDuration,
-          language: language as SessionInputLanguage
+          language: language as SessionInputLanguage,
+          userName: userName.trim() || null,
         }
       },
       {
@@ -132,6 +134,22 @@ export default function Home() {
               </button>
             ))}
           </div>
+        </section>
+
+        {/* Optional Name */}
+        <section className="space-y-3 flex flex-col items-center">
+          <label className="text-center font-serif text-lg text-foreground/60 font-light" htmlFor="userName">
+            {t("your_name")}
+          </label>
+          <Input
+            id="userName"
+            data-testid="input-username"
+            type="text"
+            placeholder={t("your_name_placeholder")}
+            value={userName}
+            onChange={(e) => setUserName(e.target.value.slice(0, 40))}
+            className="max-w-xs text-center rounded-full bg-card border-border/50 focus-visible:ring-primary/20 text-foreground/80 placeholder:text-muted-foreground/40"
+          />
         </section>
 
         {/* Action Button */}
