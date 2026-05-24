@@ -9,7 +9,8 @@ type TranslationKey =
   | "leave_note" | "meet_suggested" | "waitlist_heading"
   | "waitlist_email" | "waitlist_submit" | "waitlist_success"
   | "return_home" | "stats_active" | "stats_community" | "minutes"
-  | "your_name" | "your_name_placeholder" | "companion_is" | "a_stranger";
+  | "your_name" | "your_name_placeholder" | "companion_is" | "a_stranger"
+  | "sound_off" | "sound_rain" | "sound_fire" | "sound_label";
 
 const translations: Record<Language, Record<TranslationKey, string>> = {
   en: {
@@ -38,7 +39,11 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     your_name: "What should we call you?",
     your_name_placeholder: "A first name, or nothing at all",
     companion_is: "You're with",
-    a_stranger: "a quiet stranger"
+    a_stranger: "a quiet stranger",
+    sound_label: "sounds",
+    sound_off: "silence",
+    sound_rain: "rain",
+    sound_fire: "fireplace"
   },
   ro: {
     reading: "citit",
@@ -66,7 +71,11 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     your_name: "Cum să te numim?",
     your_name_placeholder: "Un prenume, sau nimic",
     companion_is: "Ești cu",
-    a_stranger: "un străin liniștit"
+    a_stranger: "un străin liniștit",
+    sound_label: "sunete",
+    sound_off: "liniște",
+    sound_rain: "ploaie",
+    sound_fire: "șemineu"
   }
 };
 

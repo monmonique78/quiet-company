@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useLocation } from "wouter";
 import { useLanguage } from "@/lib/language-context";
+import { useAmbientSound, type SoundType } from "@/hooks/use-ambient-sound";
 import { 
   useGetSession, 
   getGetSessionQueryKey,
@@ -17,6 +18,13 @@ export default function SessionPage() {
 
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [endMessage, setEndMessage] = useState("");
+  const [activeSound, setActiveSound] = useState<SoundType>("none");
+  const { play } = useAmbientSound();
+
+  const handleSound = (type: SoundType) => {
+    setActiveSound(type);
+    play(type);
+  };
 
   const { data: session } = useGetSession(sessionId, {
     query: {
@@ -163,6 +171,28 @@ export default function SessionPage() {
               </p>
             </div>
           )}
+
+          <div className="pt-8 flex flex-col items-center gap-2 animate-in fade-in duration-[2000ms]">
+            <span className="text-[10px] uppercase tracking-widest text-muted-foreground/30">
+              {t("sound_label")}
+            </span>
+            <div className="flex items-center gap-5">
+              {(["none", "rain", "fire"] as SoundType[]).map((type) => (
+                <button
+                  key={type}
+                  data-testid={`sound-${type}`}
+                  onClick={() => handleSound(type)}
+                  className={`text-xs transition-all duration-500 ${
+                    activeSound === type
+                      ? "text-foreground/70 underline underline-offset-4 decoration-primary/40"
+                      : "text-muted-foreground/30 hover:text-muted-foreground/60"
+                  }`}
+                >
+                  {t(type === "none" ? "sound_off" : type === "rain" ? "sound_rain" : "sound_fire")}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 
