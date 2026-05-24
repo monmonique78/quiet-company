@@ -56,7 +56,16 @@ export const GetSessionResponse = zod.object({
   "endMessage": zod.string().nullish(),
   "companionEndMessage": zod.string().nullish(),
   "meetSuggested": zod.boolean().optional(),
-  "sessionsTogether": zod.number().optional()
+  "sessionsTogether": zod.number().optional(),
+  "waveReceivedAt": zod.coerce.date().nullish()
+})
+
+
+/**
+ * @summary Send a gentle wave to the companion
+ */
+export const SendWaveParams = zod.object({
+  "id": zod.coerce.string()
 })
 
 
@@ -92,7 +101,8 @@ export const EndSessionResponse = zod.object({
   "endMessage": zod.string().nullish(),
   "companionEndMessage": zod.string().nullish(),
   "meetSuggested": zod.boolean().optional(),
-  "sessionsTogether": zod.number().optional()
+  "sessionsTogether": zod.number().optional(),
+  "waveReceivedAt": zod.coerce.date().nullish()
 })
 
 

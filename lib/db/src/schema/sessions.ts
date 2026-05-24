@@ -14,6 +14,7 @@ export const sessionsTable = pgTable("sessions", {
   companionEndMessage: text("companion_end_message"),
   meetSuggested: boolean("meet_suggested").notNull().default(false),
   sessionsTogether: integer("sessions_together").notNull().default(0),
+  waveReceivedAt: timestamp("wave_received_at", { withTimezone: true }),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
   endedAt: timestamp("ended_at", { withTimezone: true }),
 });

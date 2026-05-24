@@ -28,4 +28,6 @@ export interface Session {
   companionEndMessage?: string | null;
   meetSuggested?: boolean;
   sessionsTogether?: number;
+  /** @nullable */
+  waveReceivedAt?: Date | null;
 }

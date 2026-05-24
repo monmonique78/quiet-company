@@ -10,7 +10,8 @@ type TranslationKey =
   | "waitlist_email" | "waitlist_submit" | "waitlist_success"
   | "return_home" | "stats_active" | "stats_community" | "minutes"
   | "your_name" | "your_name_placeholder" | "companion_is" | "a_stranger"
-  | "sound_off" | "sound_rain" | "sound_fire" | "sound_label";
+  | "sound_off" | "sound_hum" | "sound_notes" | "sound_label"
+  | "wave_button" | "wave_sent" | "wave_received";
 
 const translations: Record<Language, Record<TranslationKey, string>> = {
   en: {
@@ -42,8 +43,11 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     a_stranger: "a quiet stranger",
     sound_label: "sounds",
     sound_off: "silence",
-    sound_rain: "rain",
-    sound_fire: "fireplace"
+    sound_hum: "hum",
+    sound_notes: "notes",
+    wave_button: "send a wave",
+    wave_sent: "wave sent",
+    wave_received: "your companion sent a wave"
   },
   ro: {
     reading: "citit",
@@ -74,8 +78,11 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     a_stranger: "un străin liniștit",
     sound_label: "sunete",
     sound_off: "liniște",
-    sound_rain: "ploaie",
-    sound_fire: "șemineu"
+    sound_hum: "zumzet",
+    sound_notes: "note",
+    wave_button: "trimite un semn",
+    wave_sent: "semn trimis",
+    wave_received: "companionul tău a trimis un semn"
   }
 };
 

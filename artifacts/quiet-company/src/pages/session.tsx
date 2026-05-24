@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useParams, useLocation } from "wouter";
 import { useLanguage } from "@/lib/language-context";
 import { useAmbientSound, type SoundType } from "@/hooks/use-ambient-sound";
 import { 
   useGetSession, 
   getGetSessionQueryKey,
-  useEndSession
+  useEndSession,
+  useSendWave,
 } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -15,35 +17,47 @@ export default function SessionPage() {
   const [, setLocation] = useLocation();
   const { t } = useLanguage();
   const sessionId = params.id as string;
+  const queryClient = useQueryClient();
 
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [endMessage, setEndMessage] = useState("");
   const [activeSound, setActiveSound] = useState<SoundType>("none");
-  const { play } = useAmbientSound();
+  const [waveRipple, setWaveRipple] = useState(false);
+  const [waveSentAt, setWaveSentAt] = useState<number | null>(null);
+  const [waveSentFeedback, setWaveSentFeedback] = useState(false);
+  const lastWaveReceivedRef = useRef<string | null>(null);
 
-  const handleSound = (type: SoundType) => {
-    setActiveSound(type);
-    play(type);
-  };
+  const { play } = useAmbientSound();
+  const sendWave = useSendWave();
 
   const { data: session } = useGetSession(sessionId, {
     query: {
       queryKey: getGetSessionQueryKey(sessionId),
       enabled: !!sessionId,
       refetchInterval: (query) => {
-        // Poll every 2s while waiting, stop when active or ended
-        if (!query.state.data) return 2000;
-        return query.state.data.status === 'waiting' ? 2000 : false;
-      }
-    }
+        const data = query.state.data;
+        if (!data) return 2000;
+        if (data.status === "waiting") return 2000;
+        if (data.status === "active") return 2000;
+        return false;
+      },
+    },
   });
+
+  useEffect(() => {
+    if (!session?.waveReceivedAt) return;
+    if (session.waveReceivedAt !== lastWaveReceivedRef.current) {
+      lastWaveReceivedRef.current = session.waveReceivedAt;
+      setWaveRipple(true);
+      setTimeout(() => setWaveRipple(false), 3000);
+    }
+  }, [session?.waveReceivedAt]);
 
   const endSession = useEndSession();
 
   useEffect(() => {
     if (!session) return;
-    
-    if (session.status === 'active' && session.startedAt) {
+    if (session.status === "active" && session.startedAt) {
       const durationMs = session.durationMinutes * 60 * 1000;
       const startedTime = new Date(session.startedAt).getTime();
       const endTime = startedTime + durationMs;
@@ -52,53 +66,66 @@ export default function SessionPage() {
         const now = Date.now();
         const remaining = Math.max(0, endTime - now);
         setTimeLeft(remaining);
-
-        if (remaining <= 0) {
-          clearInterval(interval);
-        }
+        if (remaining <= 0) clearInterval(interval);
       }, 1000);
 
       return () => clearInterval(interval);
     }
   }, [session?.status, session?.startedAt, session?.durationMinutes]);
 
-  const handleEndSession = () => {
-    endSession.mutate(
-      {
-        id: sessionId,
-        data: { message: endMessage || null }
-      },
+  const handleSound = (type: SoundType) => {
+    setActiveSound(type);
+    play(type);
+  };
+
+  const WAVE_COOLDOWN_MS = 30_000;
+  const canSendWave = !waveSentAt || Date.now() - waveSentAt > WAVE_COOLDOWN_MS;
+
+  const handleWave = useCallback(() => {
+    if (!canSendWave || !session?.companion) return;
+    setWaveSentAt(Date.now());
+    setWaveSentFeedback(true);
+    setTimeout(() => setWaveSentFeedback(false), 2000);
+    sendWave.mutate(
+      { id: sessionId },
       {
         onSuccess: () => {
-          setLocation(`/done/${sessionId}`);
-        }
+          queryClient.invalidateQueries({ queryKey: getGetSessionQueryKey(sessionId) });
+        },
       }
+    );
+  }, [canSendWave, session?.companion, sessionId, sendWave, queryClient]);
+
+  const handleEndSession = () => {
+    endSession.mutate(
+      { id: sessionId, data: { message: endMessage || null } },
+      { onSuccess: () => setLocation(`/done/${sessionId}`) }
     );
   };
 
   if (!session) {
-    return <div className="h-screen w-full flex items-center justify-center text-muted-foreground animate-pulse">...</div>;
+    return (
+      <div className="h-screen w-full flex items-center justify-center text-muted-foreground animate-pulse">
+        ...
+      </div>
+    );
   }
 
-  const isWaiting = session.status === 'waiting';
-  const isEnded = session.status === 'ended' || (timeLeft !== null && timeLeft <= 0);
+  const isWaiting = session.status === "waiting";
+  const isEnded = session.status === "ended" || (timeLeft !== null && timeLeft <= 0);
 
-  // Format MM:SS
   const formatTime = (ms: number) => {
     const totalSeconds = Math.floor(ms / 1000);
     const mins = Math.floor(totalSeconds / 60);
     const secs = totalSeconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
   if (isEnded) {
     return (
       <main className="w-full max-w-lg px-6 py-24 mx-auto flex flex-col items-center justify-center animate-in fade-in duration-1000">
         <div className="space-y-8 text-center w-full">
-          <h1 className="font-serif text-3xl text-foreground/80">
-            {t("time_ended")}
-          </h1>
-          
+          <h1 className="font-serif text-3xl text-foreground/80">{t("time_ended")}</h1>
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">{t("leave_note")}</p>
             <Textarea
@@ -107,12 +134,9 @@ export default function SessionPage() {
               placeholder="..."
               className="resize-none border-border/50 bg-card rounded-2xl p-4 text-center focus-visible:ring-primary/20 min-h-[120px]"
             />
-            <div className="text-xs text-muted-foreground/50 text-right">
-              {endMessage.length}/100
-            </div>
+            <div className="text-xs text-muted-foreground/50 text-right">{endMessage.length}/100</div>
           </div>
-
-          <Button 
+          <Button
             onClick={handleEndSession}
             disabled={endSession.isPending}
             className="w-full rounded-full py-6 text-lg font-serif bg-foreground text-background hover:bg-foreground/90 transition-all duration-500"
@@ -126,25 +150,30 @@ export default function SessionPage() {
 
   return (
     <main className="w-full max-w-2xl px-6 py-24 mx-auto flex flex-col items-center justify-center min-h-[80vh]">
-      
+
+      {/* Wave ripple — full-screen gentle pulse when received */}
+      {waveRipple && (
+        <div className="fixed inset-0 pointer-events-none z-10 flex items-center justify-center">
+          <div className="w-16 h-16 rounded-full bg-primary/15 animate-ping" style={{ animationDuration: "1.2s" }} />
+          <div className="absolute w-48 h-48 rounded-full bg-primary/6 animate-ping" style={{ animationDuration: "1.8s", animationDelay: "0.2s" }} />
+          <div className="absolute text-xs text-primary/50 font-serif italic mt-32 pt-32 animate-in fade-in duration-700">
+            {t("wave_received")}
+          </div>
+        </div>
+      )}
+
       {isWaiting ? (
         <div className="text-center space-y-12 animate-breath">
           <div className="w-32 h-32 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
             <div className="w-16 h-16 rounded-full bg-primary/20 animate-pulse" />
           </div>
-          <p className="font-serif text-2xl text-foreground/70">
-            {t("finding_someone")}
-          </p>
-          <p className="text-muted-foreground/60">
-            {t(session.activity as any)}
-          </p>
+          <p className="font-serif text-2xl text-foreground/70">{t("finding_someone")}</p>
+          <p className="text-muted-foreground/60">{t(session.activity as any)}</p>
         </div>
       ) : (
         <div className="text-center space-y-16 animate-in fade-in zoom-in-95 duration-1000">
           <div className="space-y-4">
-            <p className="font-serif text-xl text-primary">
-              {t("someone_is_here")}
-            </p>
+            <p className="font-serif text-xl text-primary">{t("someone_is_here")}</p>
             <p className="text-muted-foreground text-base font-light">
               {t("companion_is")}{" "}
               <span className="text-foreground/70 font-medium italic">
@@ -164,20 +193,43 @@ export default function SessionPage() {
             </div>
           )}
 
+          {/* Wave button */}
+          {session.companion && (
+            <div className="flex flex-col items-center gap-2">
+              <button
+                data-testid="button-wave"
+                onClick={handleWave}
+                disabled={!canSendWave}
+                className={`relative text-xs font-light transition-all duration-700 ${
+                  waveSentFeedback
+                    ? "text-primary/70 italic"
+                    : canSendWave
+                    ? "text-muted-foreground/40 hover:text-muted-foreground/70"
+                    : "text-muted-foreground/20 cursor-default"
+                }`}
+              >
+                {waveSentFeedback ? t("wave_sent") : t("wave_button")}
+                {waveSentFeedback && (
+                  <span className="absolute -inset-3 rounded-full bg-primary/10 animate-ping pointer-events-none" />
+                )}
+              </button>
+            </div>
+          )}
+
           {session.meetSuggested && (
-            <div className="pt-12">
+            <div className="pt-4">
               <p className="text-xs text-muted-foreground/40 font-serif italic max-w-xs mx-auto animate-in fade-in duration-[2000ms]">
                 {t("meet_suggested")}
               </p>
             </div>
           )}
 
-          <div className="pt-8 flex flex-col items-center gap-2 animate-in fade-in duration-[2000ms]">
+          <div className="pt-4 flex flex-col items-center gap-2 animate-in fade-in duration-[2000ms]">
             <span className="text-[10px] uppercase tracking-widest text-muted-foreground/30">
               {t("sound_label")}
             </span>
             <div className="flex items-center gap-5">
-              {(["none", "rain", "fire"] as SoundType[]).map((type) => (
+              {(["none", "hum", "notes"] as SoundType[]).map((type) => (
                 <button
                   key={type}
                   data-testid={`sound-${type}`}
@@ -188,14 +240,13 @@ export default function SessionPage() {
                       : "text-muted-foreground/30 hover:text-muted-foreground/60"
                   }`}
                 >
-                  {t(type === "none" ? "sound_off" : type === "rain" ? "sound_rain" : "sound_fire")}
+                  {t(type === "none" ? "sound_off" : type === "hum" ? "sound_hum" : "sound_notes")}
                 </button>
               ))}
             </div>
           </div>
         </div>
       )}
-
     </main>
   );
 }

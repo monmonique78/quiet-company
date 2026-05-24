@@ -267,6 +267,76 @@ export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TE
 
 
 
+export const getSendWaveUrl = (id: string,) => {
+
+
+
+
+  return `/api/sessions/${id}/wave`
+}
+
+/**
+ * @summary Send a gentle wave to the companion
+ */
+export const sendWave = async (id: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getSendWaveUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getSendWaveMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendWave>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendWave>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['sendWave'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendWave>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  sendWave(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendWaveMutationResult = NonNullable<Awaited<ReturnType<typeof sendWave>>>
+
+    export type SendWaveMutationError = ErrorType<void>
+
+    /**
+ * @summary Send a gentle wave to the companion
+ */
+export const useSendWave = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendWave>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof sendWave>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+      return useMutation(getSendWaveMutationOptions(options));
+    }
+
 export const getEndSessionUrl = (id: string,) => {
 
 

@@ -70,6 +70,23 @@ paths:
         "404":
           description: Session not found
 
+  /sessions/{id}/wave:
+    post:
+      operationId: sendWave
+      tags: [sessions]
+      summary: Send a gentle wave to the companion
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Wave sent
+        "404":
+          description: Session not found or no companion
+
   /sessions/{id}/end:
     post:
       operationId: endSession
@@ -213,6 +230,9 @@ components:
           type: boolean
         sessionsTogether:
           type: integer
+        waveReceivedAt:
+          type: ["string", "null"]
+          format: date-time
 
     Companion:
       type: object

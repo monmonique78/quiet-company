@@ -103,6 +103,8 @@ export interface Session {
   companionEndMessage?: string | null;
   meetSuggested?: boolean;
   sessionsTogether?: number;
+  /** @nullable */
+  waveReceivedAt?: string | null;
 }
 
 export type WaitlistInputLanguage = typeof WaitlistInputLanguage[keyof typeof WaitlistInputLanguage];

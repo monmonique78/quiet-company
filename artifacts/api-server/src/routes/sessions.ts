@@ -24,6 +24,7 @@ function formatSession(session: typeof sessionsTable.$inferSelect, companion?: t
     companionEndMessage: session.companionEndMessage ?? null,
     meetSuggested: session.meetSuggested,
     sessionsTogether: session.sessionsTogether,
+    waveReceivedAt: session.waveReceivedAt ? session.waveReceivedAt.toISOString() : null,
   };
 }
 
