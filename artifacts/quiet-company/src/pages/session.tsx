@@ -460,11 +460,15 @@ export default function SessionPage() {
           </div>
 
           {/* Timer — bottom whisper */}
-          {timeLeft !== null && session.durationMinutes > 0 && (
+          {isCantSleep ? (
+            <p className="font-serif italic text-xs text-muted-foreground/25 mt-4 animate-in fade-in duration-[3000ms]">
+              {t("stay_as_long")}
+            </p>
+          ) : (timeLeft !== null && session.durationMinutes > 0 && (
             <div className="font-mono text-sm text-muted-foreground/20 tracking-widest mt-4">
               {formatTime(timeLeft)}
             </div>
-          )}
+          ))}
 
         </div>
       )}
