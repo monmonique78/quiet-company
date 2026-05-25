@@ -1,0 +1,120 @@
+Iată lista completă — copiaz-o direct în Replit: 🕯️
+
+Please implement the following updates to the Quiet Company app, one by one, in this exact order. Confirm each one before moving to the next.
+
+1. FIX THE FLAME BUTTON
+The current flame button is too small and unclear when tapped. Make it larger and more visible. When tapped, it should produce a clear, warm, obvious amber glow animation — not subtle. The user must feel that something happened. Keep it beautiful but make it undeniable.
+
+2. SLEEPING ACTIVITY (6-8 hours)
+Add a new activity called "Sleeping" with a duration of 6-8 hours.
+When a user starts a sleeping session:
+
+The screen dims slowly and goes dark — like the app is tucking them in
+Soft musical notes play very quietly in the background, barely audible, like music heard from another room
+They know someone somewhere started sleeping at the same time
+
+In the morning, when they open the app, before anything else they see:
+
+An automatic warm message from the app: "Someone was here with you last night. Good morning."
+If their companion left an optional note before falling asleep, they see that too — like a small note left on a doorstep
+
+
+3. MOOD BEFORE SESSION
+Before entering any session, after selecting the activity and duration, show one simple warm question:
+"How are you right now?"
+Four options — emoji only:
+🕯️ calm · 🌧️ sad · ☕ okay · 🌙 tired
+This is optional. If selected, the companion sees it quietly during the session — small, discreet, no text, just the emoji.
+
+4. THE WALL OF NOTES — FIRST SCREEN
+When someone opens the app, before the activity picker, they see a gentle wall of anonymous closing notes left by real users from past sessions. No names, no photos, no timestamps. Just words on a warm background, like small notes left on a window.
+This is the first thing they see — proof that this place is real and that people feel something here.
+The wall updates automatically as new closing notes are added.
+
+5. PRE-SESSION INVITATION LINE
+Just before entering the session, after mood selection, show one small warm line of text:
+"At the end, you can leave a thought for the person you'll be with. They'll find it next time they come back."
+No button, no checkbox. Just so they know the option exists.
+
+6. PERSONAL NOTE DELIVERY
+The closing note a user leaves at the end of a session should be delivered personally to their companion — not to the public wall.
+When the companion opens the app next time, before anything else, they see:
+"Someone left something for you from your last session."
+Followed by the note. It appears once, then it's gone. Anonymous — "someone", not a name.
+
+7. THE LAST MOMENT — END OF SESSION SCREEN
+Add a brief moment — 3 to 4 seconds — before the closing note option appears.
+The screen breathes softly. One single warm line appears:
+"You were here. It mattered."
+Then, gently, the option to leave a note fades in.
+
+8. RETURNING USERS
+When a user opens the app and it's not their first time, show one small warm line — subtle, not intrusive:
+"We're glad you're back."
+No number, no streak, no count. Just acknowledgment that they returned.
+
+9. LIVE COUNTER ON FIRST SCREEN
+On the main screen, show a small discreet live count:
+"X people are here right now."
+Warm, small, real. Updates live.
+
+10. REMEMBER USER BETWEEN SESSIONS
+Currently, if a user finds no companion and goes back, they lose their name and mood selection.
+Please fix: remember the user's name and mood selection locally so when they go back, their name is already there. They should only need to re-select activity and duration if they want to change them.
+
+11. NEW ACTIVITIES
+Add the following new activities:
+🎮 Gaming — 30 min / 1h / 2h / 3h+
+🎨 Drawing / Painting — 30 min / 1h / 2h
+✍️ Writing — 30 min / 1h / 2h
+🧩 Puzzles — 30 min / 1h / 2h
+🧘 Meditating — 10 min / 20 min / 30 min
+🌿 Resting — 30 min / 1h / 2h
+📺 Binge watching — 1h / 2h / 3h / 4h+
+🛁 Self care — 30 min / 1h
+🌙 Can't sleep — no timer, no duration, open ended. Just presence. The session stays open until they choose to leave.
+
+12. WELCOME TEXT — FIRST SCREEN
+Add this welcome text at the very top, above the wall of notes. Warm, serif font, centered, soft opacity — not bold, not loud:
+EN: "This is a quiet place. You don't have to talk, perform, or explain yourself. Just show up — and do what you were already doing. Someone somewhere is reading, cooking, existing — just like you. You don't have to be alone in it."
+RO: "Acesta este un loc liniștit. Nu trebuie să vorbești, să te explici sau să performezi. Doar apari — și faci ce făceai deja. Undeva, cineva citește, gătește, există — exact ca tine. Nu trebuie să fii singur în asta."
+
+13. EMPTY ROOM FALLBACK
+When no companion is found, show this instead of an error:
+EN: "The room is quiet right now. But this place exists because people like you needed it. Try again in a little while — someone will show up."
+RO: "Camera e liniștită acum. Dar acest loc există pentru că oameni ca tine au avut nevoie de el. Încearcă din nou peste puțin — cineva va apărea."
+With a single soft button: "Try again"
+
+14. OPTIONAL EMAIL COLLECTION
+After the "You were here. It mattered." screen, add one small optional line:
+"Want to know when something new arrives? Leave your email — nothing else, ever."
+A simple, minimal email input. No pressure, no required field, no marketing language.
+
+15. SESSION — COMMUNITY COUNTER
+During an active session, show two things:
+
+The companion — one person, personal, warm
+A small discreet line below: "12 people are reading right now" — the real number of people doing the same activity at the same moment
+
+RO: "12 persoane citesc acum"
+
+16. AUDIO & LOCKED SCREEN FIX
+Current bug: when the screen locks, ambient sound stops and doesn't restart when user returns.
+Please fix:
+
+Audio must continue playing even when the screen is off — never stop, not just resume
+This is critical for Sleeping sessions — music must play softly all night
+Timer must continue running in the background
+Companion connection must stay alive during screen lock
+Use Web Audio API with wake lock and service worker to maintain audio and connection overnight
+If autoplay is blocked on return, show a tiny soft "tap to resume sound" hint
+
+
+17. TIMER — MAKE IT SMALL
+The timer is currently the largest element on the session screen. This creates pressure.
+Please make the timer small, subtle, low opacity — bottom of the screen, barely visible.
+The largest, most prominent element should be:
+"Someone is here with you."
+The timer should be a whisper, not a countdown. Users can glance at it if they want, but it should never dominate.
+
+That's all 17 updates. Please implement them one by one and confirm each before moving to the next. 
