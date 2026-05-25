@@ -29,7 +29,9 @@ type TranslationKey =
   | "close_quietly"
   | "good_night_title"
   | "good_night_body"
-  | "good_night_tap";
+  | "good_night_tap"
+  | "cant_sleep_waiting"
+  | "cant_sleep_companion";
 
 const translations: Record<Language, Record<TranslationKey, string>> = {
   en: {
@@ -99,6 +101,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     good_night_title: "Sleep well.",
     good_night_body: "Someone will be here with you.",
     good_night_tap: "tap to continue",
+    cant_sleep_waiting: "Looking for someone else who can't sleep...",
+    cant_sleep_companion: "Someone else is awake too.",
   },
   ro: {
     reading: "citit",
@@ -167,6 +171,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     good_night_title: "Noapte bună.",
     good_night_body: "Cineva va fi cu tine.",
     good_night_tap: "atinge pentru a continua",
+    cant_sleep_waiting: "Caut pe altcineva care nu poate dormi...",
+    cant_sleep_companion: "Cineva altcineva este treaz.",
   }
 };
 

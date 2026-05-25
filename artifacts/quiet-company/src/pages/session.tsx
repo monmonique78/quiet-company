@@ -209,6 +209,7 @@ export default function SessionPage() {
 
   const isWaiting = session.status === "waiting";
   const isSleeping = session.activity === "sleeping";
+  const isCantSleep = session.activity === "cant_sleep";
 
   const formatTime = (ms: number) => {
     const totalSeconds = Math.floor(ms / 1000);
@@ -317,10 +318,21 @@ export default function SessionPage() {
             <div className="w-10 h-10 rounded-full bg-primary/15 animate-pulse" />
           </div>
           <div className="space-y-4">
-            <p className="font-serif text-xl text-foreground/60">{t("room_quiet_now")}</p>
-            <p className="text-sm text-muted-foreground/45 max-w-xs mx-auto leading-relaxed font-light">
-              {t("room_quiet_body")}
-            </p>
+            {isCantSleep ? (
+              <>
+                <p className="font-serif text-xl text-foreground/60">{t("cant_sleep_waiting")}</p>
+                <p className="text-sm text-muted-foreground/45 max-w-xs mx-auto leading-relaxed font-light">
+                  {t("room_quiet_body")}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="font-serif text-xl text-foreground/60">{t("room_quiet_now")}</p>
+                <p className="text-sm text-muted-foreground/45 max-w-xs mx-auto leading-relaxed font-light">
+                  {t("room_quiet_body")}
+                </p>
+              </>
+            )}
           </div>
           <Button
             variant="outline"
@@ -335,7 +347,9 @@ export default function SessionPage() {
 
           {/* Main presence — dominant */}
           <div className="space-y-3">
-            <p className="font-serif text-2xl md:text-3xl text-primary/90">{t("someone_is_here")}</p>
+            <p className="font-serif text-2xl md:text-3xl text-primary/90">
+              {isCantSleep ? t("cant_sleep_companion") : t("someone_is_here")}
+            </p>
             <p className="text-muted-foreground text-base font-light">
               {t("companion_is")}{" "}
               <span className="text-foreground/70 font-medium italic">
