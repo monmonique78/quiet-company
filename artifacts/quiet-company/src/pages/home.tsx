@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
 import { useLanguage } from "@/lib/language-context";
 import {
@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { useAmbientSound } from "@/hooks/use-ambient-sound";
 
 const ALL_ACTIVITIES = [
   "reading", "cooking", "watching", "listening", "creating", "existing",
@@ -74,6 +75,12 @@ export default function Home() {
   const [userName, setUserName] = useState(() => localStorage.getItem("qc_user_name") || "");
   const [selectedMood, setSelectedMood] = useState<string | null>(() => localStorage.getItem("qc_user_mood") || null);
   const [email, setEmail] = useState("");
+  const [showGoodNight, setShowGoodNight] = useState(false);
+  const [goodNightDark, setGoodNightDark] = useState(false);
+  const [goodNightTextVisible, setGoodNightTextVisible] = useState(false);
+  const goodNightProceedRef = useRef<(() => void) | null>(null);
+  const goodNightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { play } = useAmbientSound();
 
   useEffect(() => {
     localStorage.setItem("qc_has_visited", "1");
@@ -113,7 +120,7 @@ export default function Home() {
     localStorage.setItem("qc_last_duration", String(dur));
   };
 
-  const handleEnterQuietly = () => {
+  const doCreateSession = useCallback(() => {
     createSession.mutate(
       {
         data: {
@@ -130,6 +137,9 @@ export default function Home() {
           setLocation(`/session/${session.id}`);
         },
         onError: () => {
+          setShowGoodNight(false);
+          setGoodNightDark(false);
+          setGoodNightTextVisible(false);
           toast({
             title: "Could not enter the room",
             description: "Please try again gently.",
@@ -138,6 +148,27 @@ export default function Home() {
         }
       }
     );
+  }, [createSession, selectedActivity, selectedDuration, language, userName, selectedMood, setLocation, toast]);
+
+  const handleEnterQuietly = () => {
+    if (selectedActivity === "sleeping") {
+      // Show good night screen first
+      setShowGoodNight(true);
+      play("notes", 0.08);
+      // Fade to dark after a beat
+      setTimeout(() => setGoodNightDark(true), 300);
+      // Reveal text after dark starts
+      setTimeout(() => setGoodNightTextVisible(true), 1400);
+      // Auto-proceed after 5s — store ref so tap can also trigger it
+      const proceed = () => {
+        if (goodNightTimerRef.current) clearTimeout(goodNightTimerRef.current);
+        doCreateSession();
+      };
+      goodNightProceedRef.current = proceed;
+      goodNightTimerRef.current = setTimeout(proceed, 5000);
+    } else {
+      doCreateSession();
+    }
   };
 
   const handleWaitlistSubmit = (e: React.FormEvent) => {
@@ -345,6 +376,50 @@ export default function Home() {
           </Button>
         </form>
       </div>
+
+      {/* Good Night Screen — sleeping interstitial */}
+      {showGoodNight && (
+        <div
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center cursor-pointer"
+          style={{
+            backgroundColor: goodNightDark ? "hsl(20 10% 6%)" : "hsl(30 20% 96%)",
+            transition: "background-color 4s ease",
+          }}
+          onClick={() => goodNightProceedRef.current?.()}
+        >
+          <div
+            style={{
+              opacity: goodNightTextVisible ? 1 : 0,
+              transform: goodNightTextVisible ? "translateY(0)" : "translateY(16px)",
+              transition: "opacity 3s ease, transform 3s ease",
+              textAlign: "center",
+            }}
+          >
+            <p
+              className="font-serif text-4xl md:text-5xl font-light leading-snug mb-6"
+              style={{ color: "hsl(30 15% 80%)" }}
+            >
+              {t("good_night_title")}
+            </p>
+            <p
+              className="font-serif text-base font-light leading-relaxed"
+              style={{ color: "hsl(30 10% 55%)" }}
+            >
+              {t("good_night_body")}
+            </p>
+          </div>
+          <p
+            className="absolute bottom-12 text-xs font-light"
+            style={{
+              color: "hsl(30 8% 40%)",
+              opacity: goodNightTextVisible ? 0.5 : 0,
+              transition: "opacity 3s ease 1s",
+            }}
+          >
+            {t("good_night_tap")}
+          </p>
+        </div>
+      )}
 
     </main>
   );

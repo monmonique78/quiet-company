@@ -26,7 +26,10 @@ type TranslationKey =
   | "morning_message"
   | "someone_left_note"
   | "resume_sound"
-  | "close_quietly";
+  | "close_quietly"
+  | "good_night_title"
+  | "good_night_body"
+  | "good_night_tap";
 
 const translations: Record<Language, Record<TranslationKey, string>> = {
   en: {
@@ -93,6 +96,9 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     someone_left_note: "Someone left something for you from your last session.",
     resume_sound: "tap to resume sound",
     close_quietly: "Close quietly",
+    good_night_title: "Sleep well.",
+    good_night_body: "Someone will be here with you.",
+    good_night_tap: "tap to continue",
   },
   ro: {
     reading: "citit",
@@ -158,6 +164,9 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     someone_left_note: "Cineva a lăsat ceva pentru tine din ultima sesiune.",
     resume_sound: "atinge pentru a relua sunetul",
     close_quietly: "Închide liniștit",
+    good_night_title: "Noapte bună.",
+    good_night_body: "Cineva va fi cu tine.",
+    good_night_tap: "atinge pentru a continua",
   }
 };
 
