@@ -7,15 +7,18 @@
  */
 import type { SessionInputActivity } from './sessionInputActivity';
 import type { SessionInputLanguage } from './sessionInputLanguage';
+import type { SessionInputMood } from './sessionInputMood';
 
 export interface SessionInput {
   activity: SessionInputActivity;
   /**
-     * @minimum 5
-     * @maximum 120
+     * @minimum 0
+     * @maximum 480
      */
   durationMinutes: number;
   language: SessionInputLanguage;
   /** @nullable */
   userName?: string | null;
+  /** @nullable */
+  mood?: SessionInputMood;
 }

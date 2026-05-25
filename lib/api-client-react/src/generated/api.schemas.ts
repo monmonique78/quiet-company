@@ -19,6 +19,16 @@ export const SessionInputActivity = {
   listening: 'listening',
   creating: 'creating',
   existing: 'existing',
+  gaming: 'gaming',
+  drawing: 'drawing',
+  writing: 'writing',
+  puzzles: 'puzzles',
+  meditating: 'meditating',
+  resting: 'resting',
+  binge_watching: 'binge_watching',
+  self_care: 'self_care',
+  sleeping: 'sleeping',
+  cant_sleep: 'cant_sleep',
 } as const;
 
 export type SessionInputLanguage = typeof SessionInputLanguage[keyof typeof SessionInputLanguage];
@@ -29,16 +39,31 @@ export const SessionInputLanguage = {
   ro: 'ro',
 } as const;
 
+/**
+ * @nullable
+ */
+export type SessionInputMood = typeof SessionInputMood[keyof typeof SessionInputMood] | null;
+
+
+export const SessionInputMood = {
+  calm: 'calm',
+  sad: 'sad',
+  okay: 'okay',
+  tired: 'tired',
+} as const;
+
 export interface SessionInput {
   activity: SessionInputActivity;
   /**
-     * @minimum 5
-     * @maximum 120
+     * @minimum 0
+     * @maximum 480
      */
   durationMinutes: number;
   language: SessionInputLanguage;
   /** @nullable */
   userName?: string | null;
+  /** @nullable */
+  mood?: SessionInputMood;
 }
 
 export interface SessionEnd {
@@ -59,6 +84,16 @@ export const SessionActivity = {
   listening: 'listening',
   creating: 'creating',
   existing: 'existing',
+  gaming: 'gaming',
+  drawing: 'drawing',
+  writing: 'writing',
+  puzzles: 'puzzles',
+  meditating: 'meditating',
+  resting: 'resting',
+  binge_watching: 'binge_watching',
+  self_care: 'self_care',
+  sleeping: 'sleeping',
+  cant_sleep: 'cant_sleep',
 } as const;
 
 export type SessionStatus = typeof SessionStatus[keyof typeof SessionStatus];
@@ -83,6 +118,8 @@ export interface Companion {
   activity: string;
   /** @nullable */
   name?: string | null;
+  /** @nullable */
+  mood?: string | null;
 }
 
 export interface Session {
@@ -96,6 +133,8 @@ export interface Session {
   language: SessionLanguage;
   /** @nullable */
   userName?: string | null;
+  /** @nullable */
+  mood?: string | null;
   companion?: Companion;
   /** @nullable */
   endMessage?: string | null;
@@ -140,5 +179,9 @@ export interface CommunityStats {
   totalSessions: number;
   totalMatched: number;
   totalWaitlist: number;
+}
+
+export interface PublicNote {
+  message: string;
 }
 

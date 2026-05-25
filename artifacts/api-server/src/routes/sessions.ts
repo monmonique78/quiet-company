@@ -15,10 +15,12 @@ function formatSession(session: typeof sessionsTable.$inferSelect, companion?: t
     endedAt: session.endedAt ? session.endedAt.toISOString() : null,
     language: session.language,
     userName: session.userName ?? null,
+    mood: session.mood ?? null,
     companion: companion ? {
       id: companion.id,
       activity: companion.activity,
       name: companion.userName ?? null,
+      mood: companion.mood ?? null,
     } : undefined,
     endMessage: session.endMessage ?? null,
     companionEndMessage: session.companionEndMessage ?? null,
@@ -34,13 +36,14 @@ router.post("/sessions", async (req, res) => {
     return res.status(400).json({ error: "Invalid request", details: parsed.error.issues });
   }
 
-  const { activity, durationMinutes, language, userName } = parsed.data;
+  const { activity, durationMinutes, language, userName, mood } = parsed.data;
 
   const [session] = await db.insert(sessionsTable).values({
     activity,
     durationMinutes,
     language,
     userName: userName ?? null,
+    mood: mood ?? null,
     status: "waiting",
   }).returning();
 

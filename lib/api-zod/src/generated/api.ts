@@ -19,16 +19,17 @@ export const HealthCheckResponse = zod.object({
 /**
  * @summary Start a new session and get matched with a companion
  */
-export const createSessionBodyDurationMinutesMin = 5;
-export const createSessionBodyDurationMinutesMax = 120;
+export const createSessionBodyDurationMinutesMin = 0;
+export const createSessionBodyDurationMinutesMax = 480;
 
 
 
 export const CreateSessionBody = zod.object({
-  "activity": zod.enum(['reading', 'cooking', 'watching', 'listening', 'creating', 'existing']),
+  "activity": zod.enum(['reading', 'cooking', 'watching', 'listening', 'creating', 'existing', 'gaming', 'drawing', 'writing', 'puzzles', 'meditating', 'resting', 'binge_watching', 'self_care', 'sleeping', 'cant_sleep']),
   "durationMinutes": zod.number().min(createSessionBodyDurationMinutesMin).max(createSessionBodyDurationMinutesMax),
   "language": zod.enum(['en', 'ro']),
-  "userName": zod.string().nullish()
+  "userName": zod.string().nullish(),
+  "mood": zod.union([zod.literal('calm'),zod.literal('sad'),zod.literal('okay'),zod.literal('tired'),zod.literal(null)]).nullish()
 })
 
 
@@ -41,17 +42,19 @@ export const GetSessionParams = zod.object({
 
 export const GetSessionResponse = zod.object({
   "id": zod.string(),
-  "activity": zod.enum(['reading', 'cooking', 'watching', 'listening', 'creating', 'existing']),
+  "activity": zod.enum(['reading', 'cooking', 'watching', 'listening', 'creating', 'existing', 'gaming', 'drawing', 'writing', 'puzzles', 'meditating', 'resting', 'binge_watching', 'self_care', 'sleeping', 'cant_sleep']),
   "durationMinutes": zod.number(),
   "status": zod.enum(['waiting', 'active', 'ended']),
   "startedAt": zod.coerce.date(),
   "endedAt": zod.coerce.date().nullish(),
   "language": zod.enum(['en', 'ro']),
   "userName": zod.string().nullish(),
+  "mood": zod.string().nullish(),
   "companion": zod.object({
   "id": zod.string(),
   "activity": zod.string(),
-  "name": zod.string().nullish()
+  "name": zod.string().nullish(),
+  "mood": zod.string().nullish()
 }).optional(),
   "endMessage": zod.string().nullish(),
   "companionEndMessage": zod.string().nullish(),
@@ -86,17 +89,19 @@ export const EndSessionBody = zod.object({
 
 export const EndSessionResponse = zod.object({
   "id": zod.string(),
-  "activity": zod.enum(['reading', 'cooking', 'watching', 'listening', 'creating', 'existing']),
+  "activity": zod.enum(['reading', 'cooking', 'watching', 'listening', 'creating', 'existing', 'gaming', 'drawing', 'writing', 'puzzles', 'meditating', 'resting', 'binge_watching', 'self_care', 'sleeping', 'cant_sleep']),
   "durationMinutes": zod.number(),
   "status": zod.enum(['waiting', 'active', 'ended']),
   "startedAt": zod.coerce.date(),
   "endedAt": zod.coerce.date().nullish(),
   "language": zod.enum(['en', 'ro']),
   "userName": zod.string().nullish(),
+  "mood": zod.string().nullish(),
   "companion": zod.object({
   "id": zod.string(),
   "activity": zod.string(),
-  "name": zod.string().nullish()
+  "name": zod.string().nullish(),
+  "mood": zod.string().nullish()
 }).optional(),
   "endMessage": zod.string().nullish(),
   "companionEndMessage": zod.string().nullish(),
@@ -135,5 +140,14 @@ export const GetCommunityStatsResponse = zod.object({
   "totalMatched": zod.number(),
   "totalWaitlist": zod.number()
 })
+
+
+/**
+ * @summary Get recent anonymous closing notes from ended sessions
+ */
+export const GetPublicNotesResponseItem = zod.object({
+  "message": zod.string()
+})
+export const GetPublicNotesResponse = zod.array(GetPublicNotesResponseItem)
 
 

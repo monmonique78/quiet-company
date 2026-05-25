@@ -16,6 +16,8 @@ tags:
     description: Waitlist signup
   - name: stats
     description: Community stats
+  - name: notes
+    description: Public anonymous notes
 paths:
   /healthz:
     get:
@@ -161,6 +163,21 @@ paths:
               schema:
                 $ref: "#/components/schemas/CommunityStats"
 
+  /notes/public:
+    get:
+      operationId: getPublicNotes
+      tags: [notes]
+      summary: Get recent anonymous closing notes from ended sessions
+      responses:
+        "200":
+          description: List of anonymous notes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PublicNote"
+
 components:
   schemas:
     HealthStatus:
@@ -177,16 +194,35 @@ components:
       properties:
         activity:
           type: string
-          enum: [reading, cooking, watching, listening, creating, existing]
+          enum:
+            - reading
+            - cooking
+            - watching
+            - listening
+            - creating
+            - existing
+            - gaming
+            - drawing
+            - writing
+            - puzzles
+            - meditating
+            - resting
+            - binge_watching
+            - self_care
+            - sleeping
+            - cant_sleep
         durationMinutes:
           type: integer
-          minimum: 5
-          maximum: 120
+          minimum: 0
+          maximum: 480
         language:
           type: string
           enum: [en, ro]
         userName:
           type: ["string", "null"]
+        mood:
+          type: ["string", "null"]
+          enum: [calm, sad, okay, tired, null]
 
     SessionEnd:
       type: object
@@ -203,7 +239,23 @@ components:
           type: string
         activity:
           type: string
-          enum: [reading, cooking, watching, listening, creating, existing]
+          enum:
+            - reading
+            - cooking
+            - watching
+            - listening
+            - creating
+            - existing
+            - gaming
+            - drawing
+            - writing
+            - puzzles
+            - meditating
+            - resting
+            - binge_watching
+            - self_care
+            - sleeping
+            - cant_sleep
         durationMinutes:
           type: integer
         status:
@@ -219,6 +271,8 @@ components:
           type: string
           enum: [en, ro]
         userName:
+          type: ["string", "null"]
+        mood:
           type: ["string", "null"]
         companion:
           $ref: "#/components/schemas/Companion"
@@ -243,6 +297,8 @@ components:
         activity:
           type: string
         name:
+          type: ["string", "null"]
+        mood:
           type: ["string", "null"]
 
     WaitlistInput:
@@ -298,3 +354,10 @@ components:
           type: integer
         totalWaitlist:
           type: integer
+
+    PublicNote:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string

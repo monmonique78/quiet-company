@@ -23,6 +23,7 @@ import type {
   ActiveStats,
   CommunityStats,
   HealthStatus,
+  PublicNote,
   Session,
   SessionEnd,
   SessionInput,
@@ -622,6 +623,83 @@ export function useGetCommunityStats<TData = Awaited<ReturnType<typeof getCommun
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetCommunityStatsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetPublicNotesUrl = () => {
+
+
+
+
+  return `/api/notes/public`
+}
+
+/**
+ * @summary Get recent anonymous closing notes from ended sessions
+ */
+export const getPublicNotes = async ( options?: RequestInit): Promise<PublicNote[]> => {
+
+  return customFetch<PublicNote[]>(getGetPublicNotesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicNotesQueryKey = () => {
+    return [
+    `/api/notes/public`
+    ] as const;
+    }
+
+
+export const getGetPublicNotesQueryOptions = <TData = Awaited<ReturnType<typeof getPublicNotes>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicNotes>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicNotesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicNotes>>> = ({ signal }) => getPublicNotes({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicNotes>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublicNotesQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicNotes>>>
+export type GetPublicNotesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get recent anonymous closing notes from ended sessions
+ */
+
+export function useGetPublicNotes<TData = Awaited<ReturnType<typeof getPublicNotes>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicNotes>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublicNotesQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

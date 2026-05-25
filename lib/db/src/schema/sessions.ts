@@ -9,6 +9,7 @@ export const sessionsTable = pgTable("sessions", {
   status: text("status").notNull().default("waiting"),
   language: text("language").notNull().default("en"),
   userName: text("user_name"),
+  mood: text("mood"),
   companionId: uuid("companion_id"),
   endMessage: text("end_message"),
   companionEndMessage: text("companion_end_message"),

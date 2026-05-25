@@ -1,4 +1,4 @@
-import { useRef, useEffect, useCallback } from "react";
+import { useRef, useEffect, useCallback, useState } from "react";
 
 export type SoundType = "none" | "hum" | "notes";
 
@@ -50,10 +50,10 @@ function buildHum(ctx: AudioContext): { node: AudioNode; stop: () => void } {
   };
 }
 
-function buildNotes(ctx: AudioContext): { node: AudioNode; stop: () => void } {
+function buildNotes(ctx: AudioContext, volume = 1): { node: AudioNode; stop: () => void } {
   const masterGain = ctx.createGain();
   masterGain.gain.value = 0;
-  masterGain.gain.linearRampToValueAtTime(1, ctx.currentTime + 2);
+  masterGain.gain.linearRampToValueAtTime(volume, ctx.currentTime + 2);
 
   const filter = ctx.createBiquadFilter();
   filter.type = "lowpass";
@@ -89,7 +89,7 @@ function buildNotes(ctx: AudioContext): { node: AudioNode; stop: () => void } {
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0, t);
-    env.gain.linearRampToValueAtTime(0.09, t + 0.06);
+    env.gain.linearRampToValueAtTime(0.09 * volume, t + 0.06);
     env.gain.exponentialRampToValueAtTime(0.001, t + dur);
 
     osc.connect(env);
@@ -118,6 +118,7 @@ export function useAmbientSound() {
   const ctxRef = useRef<AudioContext | null>(null);
   const activeRef = useRef<{ stop: () => void } | null>(null);
   const currentRef = useRef<SoundType>("none");
+  const [isSuspended, setIsSuspended] = useState(false);
 
   const stop = useCallback(() => {
     if (activeRef.current) {
@@ -126,7 +127,28 @@ export function useAmbientSound() {
     }
   }, []);
 
-  const play = useCallback((type: SoundType) => {
+  const resumeAudio = useCallback(() => {
+    if (ctxRef.current?.state === "suspended") {
+      ctxRef.current.resume().then(() => setIsSuspended(false)).catch(() => {});
+    }
+    setIsSuspended(false);
+  }, []);
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible" && ctxRef.current) {
+        if (ctxRef.current.state === "suspended") {
+          ctxRef.current.resume()
+            .then(() => setIsSuspended(false))
+            .catch(() => setIsSuspended(true));
+        }
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, []);
+
+  const play = useCallback((type: SoundType, volume = 1) => {
     if (type === currentRef.current) return;
     currentRef.current = type;
     stop();
@@ -136,9 +158,11 @@ export function useAmbientSound() {
       ctxRef.current = new AudioContext();
     }
     const ctx = ctxRef.current;
-    if (ctx.state === "suspended") ctx.resume();
+    if (ctx.state === "suspended") {
+      ctx.resume().then(() => setIsSuspended(false)).catch(() => setIsSuspended(true));
+    }
 
-    const built = type === "hum" ? buildHum(ctx) : buildNotes(ctx);
+    const built = type === "hum" ? buildHum(ctx) : buildNotes(ctx, volume);
     built.node.connect(ctx.destination);
     activeRef.current = built;
   }, [stop]);
@@ -150,5 +174,5 @@ export function useAmbientSound() {
     };
   }, [stop]);
 
-  return { play, stop };
+  return { play, stop, resumeAudio, isSuspended };
 }

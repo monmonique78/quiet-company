@@ -21,6 +21,8 @@ export interface Session {
   language: SessionLanguage;
   /** @nullable */
   userName?: string | null;
+  /** @nullable */
+  mood?: string | null;
   companion?: Companion;
   /** @nullable */
   endMessage?: string | null;

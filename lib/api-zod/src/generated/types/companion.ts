@@ -11,4 +11,6 @@ export interface Companion {
   activity: string;
   /** @nullable */
   name?: string | null;
+  /** @nullable */
+  mood?: string | null;
 }
