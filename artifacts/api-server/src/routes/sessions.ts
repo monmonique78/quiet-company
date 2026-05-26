@@ -1,9 +1,15 @@
 import { Router } from "express";
 import { db, sessionsTable } from "@workspace/db";
-import { eq, and, ne, isNull, sql } from "drizzle-orm";
+import { eq, and, ne, isNull, sql, or, gt } from "drizzle-orm";
 import { CreateSessionBody, EndSessionBody, GetSessionParams, EndSessionParams } from "@workspace/api-zod";
 
 const router = Router();
+
+const HEARTBEAT_TTL_MS = 60 * 1000;
+
+function heartbeatCutoff() {
+  return new Date(Date.now() - HEARTBEAT_TTL_MS);
+}
 
 function formatSession(session: typeof sessionsTable.$inferSelect, companion?: typeof sessionsTable.$inferSelect | null) {
   return {
@@ -36,7 +42,8 @@ router.post("/sessions", async (req, res) => {
     return res.status(400).json({ error: "Invalid request", details: parsed.error.issues });
   }
 
-  const { activity, durationMinutes, language, userName, mood } = parsed.data;
+  const { activity, durationMinutes, language, userName, mood, deviceId } = parsed.data;
+  const now = new Date();
 
   const [session] = await db.insert(sessionsTable).values({
     activity,
@@ -44,20 +51,32 @@ router.post("/sessions", async (req, res) => {
     language,
     userName: userName ?? null,
     mood: mood ?? null,
+    deviceId: deviceId ?? null,
     status: "waiting",
+    lastHeartbeat: now,
   }).returning();
+
+  // Find a waiting companion: same activity, active heartbeat, different session, different device
+  const cutoff = heartbeatCutoff();
+  const waitingConditions = [
+    eq(sessionsTable.status, "waiting"),
+    eq(sessionsTable.activity, activity),
+    ne(sessionsTable.id, session.id),
+    isNull(sessionsTable.companionId),
+    gt(sessionsTable.lastHeartbeat, cutoff),
+  ];
+
+  // Exclude same device to prevent self-matching
+  if (deviceId) {
+    waitingConditions.push(
+      or(isNull(sessionsTable.deviceId), ne(sessionsTable.deviceId, deviceId))!
+    );
+  }
 
   const waitingCompanions = await db
     .select()
     .from(sessionsTable)
-    .where(
-      and(
-        eq(sessionsTable.status, "waiting"),
-        eq(sessionsTable.activity, activity),
-        ne(sessionsTable.id, session.id),
-        isNull(sessionsTable.companionId)
-      )
-    )
+    .where(and(...waitingConditions))
     .orderBy(sessionsTable.startedAt)
     .limit(1);
 
@@ -120,6 +139,26 @@ router.get("/sessions/:id", async (req, res) => {
   }
 
   return res.json(formatSession(session, companion));
+});
+
+router.post("/sessions/:id/heartbeat", async (req, res) => {
+  const parsed = GetSessionParams.safeParse(req.params);
+  if (!parsed.success) {
+    return res.status(400).json({ error: "Invalid params" });
+  }
+
+  const [session] = await db.select().from(sessionsTable).where(eq(sessionsTable.id, parsed.data.id));
+  if (!session) {
+    return res.status(404).json({ error: "Session not found" });
+  }
+
+  if (session.status !== "ended") {
+    await db.update(sessionsTable)
+      .set({ lastHeartbeat: new Date() })
+      .where(eq(sessionsTable.id, parsed.data.id));
+  }
+
+  return res.status(204).send();
 });
 
 router.post("/sessions/:id/end", async (req, res) => {

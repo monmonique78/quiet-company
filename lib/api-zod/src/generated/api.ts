@@ -29,7 +29,8 @@ export const CreateSessionBody = zod.object({
   "durationMinutes": zod.number().min(createSessionBodyDurationMinutesMin).max(createSessionBodyDurationMinutesMax),
   "language": zod.enum(['en', 'ro']),
   "userName": zod.string().nullish(),
-  "mood": zod.union([zod.literal('calm'),zod.literal('sad'),zod.literal('okay'),zod.literal('tired'),zod.literal(null)]).nullish()
+  "mood": zod.union([zod.literal('calm'),zod.literal('sad'),zod.literal('okay'),zod.literal('tired'),zod.literal(null)]).nullish(),
+  "deviceId": zod.string().nullish()
 })
 
 
@@ -61,6 +62,14 @@ export const GetSessionResponse = zod.object({
   "meetSuggested": zod.boolean().optional(),
   "sessionsTogether": zod.number().optional(),
   "waveReceivedAt": zod.coerce.date().nullish()
+})
+
+
+/**
+ * @summary Keep session alive with a heartbeat
+ */
+export const SendHeartbeatParams = zod.object({
+  "id": zod.coerce.string()
 })
 
 

@@ -10,6 +10,7 @@ import {
   useGetActiveStats,
   getGetActiveStatsQueryKey,
   useJoinWaitlist,
+  useSendHeartbeat,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Flame } from "lucide-react";
@@ -52,6 +53,7 @@ export default function SessionPage() {
   const sendWave = useSendWave();
   const endSession = useEndSession();
   const joinWaitlist = useJoinWaitlist();
+  const sendHeartbeat = useSendHeartbeat();
 
   const { data: session } = useGetSession(sessionId, {
     query: {
@@ -100,6 +102,16 @@ export default function SessionPage() {
   useEffect(() => () => {
     if (glowTimerRef.current) clearTimeout(glowTimerRef.current);
   }, []);
+
+  // Heartbeat — keep session alive in matching pool
+  useEffect(() => {
+    if (!sessionId || !session || session.status === "ended") return undefined;
+    sendHeartbeat.mutate({ id: sessionId });
+    const interval = setInterval(() => {
+      sendHeartbeat.mutate({ id: sessionId });
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [sessionId, session?.status]);
 
   // Countdown timer
   useEffect(() => {

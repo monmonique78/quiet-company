@@ -58,6 +58,13 @@ export default function Home() {
   const { toast } = useToast();
 
   const isReturning = useRef(!!localStorage.getItem("qc_has_visited"));
+  const deviceId = useRef<string>(
+    (() => {
+      let id = localStorage.getItem("qc_device_id");
+      if (!id) { id = crypto.randomUUID(); localStorage.setItem("qc_device_id", id); }
+      return id;
+    })()
+  ).current;
 
   const [selectedActivity, setSelectedActivity] = useState<string>(() => {
     const saved = localStorage.getItem("qc_last_activity");
@@ -129,6 +136,7 @@ export default function Home() {
           language: language as any,
           userName: userName.trim() || null,
           mood: selectedMood as any ?? null,
+          deviceId,
         }
       },
       {

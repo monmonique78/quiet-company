@@ -2,6 +2,9 @@ import { useRef, useEffect, useCallback, useState } from "react";
 
 export type SoundType = "none" | "hum" | "notes";
 
+// Minimal silent WAV — keeps the browser audio session alive through screen lock
+const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQAEABAAZGF0YQgAAAAAAAAA";
+
 function buildHum(ctx: AudioContext): { node: AudioNode; stop: () => void } {
   const masterGain = ctx.createGain();
   masterGain.gain.value = 0;
@@ -118,6 +121,7 @@ export function useAmbientSound() {
   const ctxRef = useRef<AudioContext | null>(null);
   const activeRef = useRef<{ stop: () => void } | null>(null);
   const currentRef = useRef<SoundType>("none");
+  const keepAliveRef = useRef<HTMLAudioElement | null>(null);
   const [isSuspended, setIsSuspended] = useState(false);
 
   const stop = useCallback(() => {
@@ -131,9 +135,11 @@ export function useAmbientSound() {
     if (ctxRef.current?.state === "suspended") {
       ctxRef.current.resume().then(() => setIsSuspended(false)).catch(() => {});
     }
+    keepAliveRef.current?.play().catch(() => {});
     setIsSuspended(false);
   }, []);
 
+  // Resume AudioContext when page becomes visible (screen unlock / tab switch)
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible" && ctxRef.current) {
@@ -142,6 +148,8 @@ export function useAmbientSound() {
             .then(() => setIsSuspended(false))
             .catch(() => setIsSuspended(true));
         }
+        // Re-trigger keep-alive in case the browser paused the audio element
+        keepAliveRef.current?.play().catch(() => {});
       }
     };
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -152,14 +160,36 @@ export function useAmbientSound() {
     if (type === currentRef.current) return;
     currentRef.current = type;
     stop();
-    if (type === "none") return;
+    if (type === "none") {
+      keepAliveRef.current?.pause();
+      return;
+    }
 
     if (!ctxRef.current) {
       ctxRef.current = new AudioContext();
     }
     const ctx = ctxRef.current;
+
     if (ctx.state === "suspended") {
       ctx.resume().then(() => setIsSuspended(false)).catch(() => setIsSuspended(true));
+    }
+
+    // Keep-alive audio element: silent loop prevents OS from suspending audio on screen lock
+    if (!keepAliveRef.current) {
+      const audio = new Audio(SILENT_WAV);
+      audio.loop = true;
+      audio.volume = 0.001;
+      keepAliveRef.current = audio;
+    }
+    keepAliveRef.current.play().catch(() => {});
+
+    // Register media session so the OS knows audio is intentionally active
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: "Quiet Company",
+        artist: "A quiet space",
+      });
+      navigator.mediaSession.playbackState = "playing";
     }
 
     const built = type === "hum" ? buildHum(ctx) : buildNotes(ctx, volume);
@@ -171,6 +201,8 @@ export function useAmbientSound() {
     return () => {
       stop();
       ctxRef.current?.close();
+      keepAliveRef.current?.pause();
+      keepAliveRef.current = null;
     };
   }, [stop]);
 

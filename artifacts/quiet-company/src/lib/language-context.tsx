@@ -32,7 +32,8 @@ type TranslationKey =
   | "good_night_tap"
   | "cant_sleep_waiting"
   | "cant_sleep_companion"
-  | "stay_as_long";
+  | "stay_as_long"
+  | "morning_note";
 
 const translations: Record<Language, Record<TranslationKey, string>> = {
   en: {
@@ -105,6 +106,7 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     cant_sleep_waiting: "Looking for someone else who can't sleep...",
     cant_sleep_companion: "Someone else is awake too.",
     stay_as_long: "stay as long as you need",
+    morning_note: "Someone left something for you from last night.",
   },
   ro: {
     reading: "citit",
@@ -176,6 +178,7 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     cant_sleep_waiting: "Caut pe altcineva care nu poate dormi...",
     cant_sleep_companion: "Cineva altcineva este treaz.",
     stay_as_long: "rămâi cât ai nevoie",
+    morning_note: "Cineva a lăsat ceva pentru tine din noaptea trecută.",
   }
 };
 

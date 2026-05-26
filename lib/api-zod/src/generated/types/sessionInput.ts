@@ -21,4 +21,6 @@ export interface SessionInput {
   userName?: string | null;
   /** @nullable */
   mood?: SessionInputMood;
+  /** @nullable */
+  deviceId?: string | null;
 }

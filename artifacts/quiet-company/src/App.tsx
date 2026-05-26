@@ -53,11 +53,7 @@ function PendingNoteDelivery() {
   });
 
   const message = session?.companionEndMessage;
-
-  useEffect(() => {
-    if (message && !alreadySeen) {
-    }
-  }, [message, alreadySeen]);
+  const isSleepingSession = session?.activity === "sleeping";
 
   const handleDismiss = () => {
     if (sessionId) localStorage.setItem(`qc_note_seen_${sessionId}`, "1");
@@ -70,7 +66,7 @@ function PendingNoteDelivery() {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/96 backdrop-blur-sm animate-in fade-in duration-[2000ms]">
       <div className="max-w-sm px-8 py-14 text-center space-y-8">
         <p className="text-xs text-muted-foreground/40 font-light tracking-widest uppercase">
-          {t("someone_left_note")}
+          {isSleepingSession ? t("morning_note") : t("someone_left_note")}
         </p>
         <p className="font-serif text-2xl text-foreground/75 italic leading-relaxed">
           &ldquo;{message}&rdquo;

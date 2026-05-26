@@ -18,6 +18,8 @@ export const sessionsTable = pgTable("sessions", {
   waveReceivedAt: timestamp("wave_received_at", { withTimezone: true }),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
   endedAt: timestamp("ended_at", { withTimezone: true }),
+  lastHeartbeat: timestamp("last_heartbeat", { withTimezone: true }).notNull().defaultNow(),
+  deviceId: text("device_id"),
 });
 
 export const insertSessionSchema = createInsertSchema(sessionsTable).omit({

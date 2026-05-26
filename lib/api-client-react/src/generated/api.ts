@@ -268,6 +268,76 @@ export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TE
 
 
 
+export const getSendHeartbeatUrl = (id: string,) => {
+
+
+
+
+  return `/api/sessions/${id}/heartbeat`
+}
+
+/**
+ * @summary Keep session alive with a heartbeat
+ */
+export const sendHeartbeat = async (id: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getSendHeartbeatUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getSendHeartbeatMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendHeartbeat>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendHeartbeat>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['sendHeartbeat'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendHeartbeat>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  sendHeartbeat(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendHeartbeatMutationResult = NonNullable<Awaited<ReturnType<typeof sendHeartbeat>>>
+
+    export type SendHeartbeatMutationError = ErrorType<void>
+
+    /**
+ * @summary Keep session alive with a heartbeat
+ */
+export const useSendHeartbeat = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendHeartbeat>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof sendHeartbeat>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+      return useMutation(getSendHeartbeatMutationOptions(options));
+    }
+
 export const getSendWaveUrl = (id: string,) => {
 
 

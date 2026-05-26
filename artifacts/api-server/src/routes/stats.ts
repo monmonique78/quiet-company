@@ -1,17 +1,26 @@
 import { Router } from "express";
 import { db, sessionsTable, waitlistTable } from "@workspace/db";
-import { eq, sql } from "drizzle-orm";
+import { eq, sql, and, gt } from "drizzle-orm";
 
 const router = Router();
 
+const HEARTBEAT_TTL_MS = 60 * 1000;
+
 router.get("/stats/active", async (_req, res) => {
+  const cutoff = new Date(Date.now() - HEARTBEAT_TTL_MS);
+
   const rows = await db
     .select({
       activity: sessionsTable.activity,
       count: sql<number>`cast(count(*) as integer)`,
     })
     .from(sessionsTable)
-    .where(eq(sessionsTable.status, "active"))
+    .where(
+      and(
+        eq(sessionsTable.status, "active"),
+        gt(sessionsTable.lastHeartbeat, cutoff)
+      )
+    )
     .groupBy(sessionsTable.activity);
 
   const totalActive = rows.reduce((sum, r) => sum + Number(r.count), 0);

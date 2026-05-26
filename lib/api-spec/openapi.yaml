@@ -72,6 +72,23 @@ paths:
         "404":
           description: Session not found
 
+  /sessions/{id}/heartbeat:
+    post:
+      operationId: sendHeartbeat
+      tags: [sessions]
+      summary: Keep session alive with a heartbeat
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Heartbeat recorded
+        "404":
+          description: Session not found
+
   /sessions/{id}/wave:
     post:
       operationId: sendWave
@@ -223,6 +240,8 @@ components:
         mood:
           type: ["string", "null"]
           enum: [calm, sad, okay, tired, null]
+        deviceId:
+          type: ["string", "null"]
 
     SessionEnd:
       type: object
